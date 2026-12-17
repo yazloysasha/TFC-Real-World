@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.yazloysasha.tfcrealworld.TFCRealWorld;
 import net.yazloysasha.tfcrealworld.client.screen.SpawnCityScreen;
+import net.yazloysasha.tfcrealworld.client.screen.WorldCreationDraft;
 import net.yazloysasha.tfcrealworld.client.widget.ScrollableOptionsPanel;
 import net.yazloysasha.tfcrealworld.config.TFCRealWorldConfig;
 import net.yazloysasha.tfcrealworld.mixin.minecraft.client.gui.screens.ScreenAccessor;
@@ -126,7 +127,7 @@ public class CreateTFCWorldScreenMixin {
   private boolean tfcrealworld$applyingSpawnCity;
 
   @Unique
-  private @Nullable Draft tfcrealworld$draft;
+  private @Nullable WorldCreationDraft tfcrealworld$draft;
 
   @Unique
   private ScrollableOptionsPanel tfcrealworld$optionsPanel;
@@ -166,43 +167,6 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private GridLayout.RowHelper tfcrealworld$rowHelper;
-
-  /**
-   * Option values captured before opening the (separate) city picker screen.
-   * Returning to the TFC screen re-runs its {@code init()}, which would
-   * otherwise reload every option from the global config and discard the
-   * player's pending edits.
-   */
-  private static final class Draft {
-
-    String mapProfile;
-    SpawnMode spawnMode;
-    double spawnCenterLongitude;
-    double spawnCenterLatitude;
-    int spawnCenterX;
-    int spawnCenterZ;
-    int spawnDistance;
-    boolean canyonsNotVolcanic;
-    boolean flatBedrock;
-    boolean finiteContinents;
-    double continentalness;
-    double grassDensity;
-    double temperatureConstant;
-    double rainfallConstant;
-    int temperatureScale;
-    int rainfallScale;
-    int horizontalScale;
-    int verticalScale;
-    boolean continentFromMap;
-    boolean lakesFromMap;
-    boolean tectonicsFromMap;
-    boolean volcanoesFromMap;
-    boolean riversFromMap;
-    boolean climateFromMap;
-    boolean forceCustomSpawnCity;
-    @Nullable
-    SpawnCity chosenSpawnCity;
-  }
 
   @Unique
   private static String getCaption(String suffix) {
@@ -402,7 +366,7 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private void tfcrealworld$detectSpawnCity() {
-    Draft draft = tfcrealworld$draft;
+    WorldCreationDraft draft = tfcrealworld$draft;
     if (draft != null && draft.forceCustomSpawnCity) {
       tfcrealworld$selectedSpawnCity = null;
       tfcrealworld$updateSpawnCityButton();
@@ -458,8 +422,8 @@ public class CreateTFCWorldScreenMixin {
   }
 
   @Unique
-  private Draft tfcrealworld$captureDraft() {
-    Draft draft = new Draft();
+  private WorldCreationDraft tfcrealworld$captureDraft() {
+    WorldCreationDraft draft = new WorldCreationDraft();
     draft.mapProfile = mapProfile.get();
     draft.spawnMode = spawnMode.get();
     draft.spawnCenterLongitude = spawnCenterLongitude.get();
@@ -506,7 +470,7 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private void tfcrealworld$chooseSpawnCity(SpawnCity city) {
-    Draft draft = tfcrealworld$draft;
+    WorldCreationDraft draft = tfcrealworld$draft;
     if (draft == null) {
       return;
     }
@@ -526,7 +490,7 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private void tfcrealworld$chooseCustomSpawn() {
-    Draft draft = tfcrealworld$draft;
+    WorldCreationDraft draft = tfcrealworld$draft;
     if (draft == null) {
       return;
     }
@@ -733,7 +697,7 @@ public class CreateTFCWorldScreenMixin {
     tfcrealworld$kmOptionCount = 0;
     tfcrealworld$optionsCount = 0;
 
-    Draft draft = tfcrealworld$draft;
+    WorldCreationDraft draft = tfcrealworld$draft;
     List<String> availableProfiles = ProfileManager.discoverProfiles();
     String defaultProfile =
       draft != null ? draft.mapProfile : TFCRealWorldConfig.MAP_PROFILE.get();
@@ -873,7 +837,7 @@ public class CreateTFCWorldScreenMixin {
 
     tfcrealworld$rowHelper = builder;
 
-    Draft draft = tfcrealworld$draft;
+    WorldCreationDraft draft = tfcrealworld$draft;
     if (draft != null) {
       spawnCenterX.set(draft.spawnCenterX);
       spawnCenterZ.set(draft.spawnCenterZ);
