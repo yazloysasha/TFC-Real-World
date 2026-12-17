@@ -1,6 +1,7 @@
 package net.yazloysasha.tfcrealworld.mixin.client.screen;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.dries007.tfc.client.screen.CreateTFCWorldScreen;
@@ -11,11 +12,14 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.yazloysasha.tfcrealworld.TFCRealWorld;
 import net.yazloysasha.tfcrealworld.client.screen.SpawnCityScreen;
+import net.yazloysasha.tfcrealworld.client.widget.ScrollableOptionsPanel;
 import net.yazloysasha.tfcrealworld.config.TFCRealWorldConfig;
 import net.yazloysasha.tfcrealworld.mixin.minecraft.client.gui.screens.ScreenAccessor;
 import net.yazloysasha.tfcrealworld.types.SpawnMode;
@@ -120,6 +124,12 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private boolean tfcrealworld$applyingSpawnCity;
+
+  @Unique
+  private ScrollableOptionsPanel tfcrealworld$optionsPanel;
+
+  @Unique
+  private int tfcrealworld$savedScroll;
 
   @Unique
   private AbstractWidget spawnCenterLongitudeWidget;
@@ -535,13 +545,17 @@ public class CreateTFCWorldScreenMixin {
   ) {
     final CreateTFCWorldScreenAccessor accessor =
       (CreateTFCWorldScreenAccessor) (Object) this;
-    final ScreenAccessor screenAccessor = (ScreenAccessor) (Object) this;
 
     AbstractWidget newWidget = accessor.tfcrealworld$invokeSmallButton(option);
-    newWidget.setPosition(currentWidget.getX(), currentWidget.getY());
-    newWidget.setWidth(currentWidget.getWidth());
-    screenAccessor.tfcrealworld$invokeRemoveWidget(currentWidget);
-    screenAccessor.tfcrealworld$invokeAddRenderableWidget(newWidget);
+    if (tfcrealworld$optionsPanel != null) {
+      tfcrealworld$optionsPanel.replaceWidget(currentWidget, newWidget);
+    } else {
+      final ScreenAccessor screenAccessor = (ScreenAccessor) (Object) this;
+      newWidget.setPosition(currentWidget.getX(), currentWidget.getY());
+      newWidget.setWidth(currentWidget.getWidth());
+      screenAccessor.tfcrealworld$invokeRemoveWidget(currentWidget);
+      screenAccessor.tfcrealworld$invokeAddRenderableWidget(newWidget);
+    }
     setter.accept(newWidget);
   }
 
@@ -565,6 +579,77 @@ public class CreateTFCWorldScreenMixin {
     updateWidget(verticalScaleWidget, verticalScale, widget ->
       verticalScaleWidget = widget
     );
+  }
+
+  @Inject(method = "init()V", at = @At("TAIL"))
+  private void tfcrealworld$wrapOptionsInScrollPanel(CallbackInfo ci) {
+    if (tfcrealworld$optionsPanel != null) {
+      tfcrealworld$savedScroll = tfcrealworld$optionsPanel.getScroll();
+    }
+
+    Screen screen = (Screen) (Object) this;
+    List<GuiEventListener> screenChildren = new ArrayList<>(
+      screen.children()
+    );
+    if (screenChildren.size() < 3) {
+      return;
+    }
+
+    GuiEventListener doneListener = screenChildren.get(
+      screenChildren.size() - 2
+    );
+    GuiEventListener cancelListener = screenChildren.get(
+      screenChildren.size() - 1
+    );
+    if (
+      !(doneListener instanceof Button doneButton) ||
+      !(cancelListener instanceof Button cancelButton)
+    ) {
+      return;
+    }
+
+    List<AbstractWidget> optionWidgets = new ArrayList<>();
+    for (int i = 0; i < screenChildren.size() - 2; i++) {
+      if (screenChildren.get(i) instanceof AbstractWidget widget) {
+        optionWidgets.add(widget);
+      }
+    }
+    if (optionWidgets.isEmpty()) {
+      return;
+    }
+
+    final ScreenAccessor screenAccessor = (ScreenAccessor) (Object) this;
+    for (GuiEventListener child : screenChildren) {
+      screenAccessor.tfcrealworld$invokeRemoveWidget(child);
+    }
+
+    int screenWidth = screen.width;
+    int screenHeight = screen.height;
+    int fixedWidth = Math.min(400, Math.max(100, screenWidth - 8));
+    int cancelY = screenHeight - 24;
+    int doneY = cancelY - 24;
+    int viewportTop = 22;
+    int viewportBottom = Math.max(viewportTop + 24, doneY - 6);
+
+    doneButton.setWidth(fixedWidth);
+    doneButton.setPosition((screenWidth - fixedWidth) / 2, doneY);
+    cancelButton.setWidth(fixedWidth);
+    cancelButton.setPosition((screenWidth - fixedWidth) / 2, cancelY);
+
+    tfcrealworld$optionsPanel = ScrollableOptionsPanel.create(
+      optionWidgets,
+      screenWidth,
+      viewportTop,
+      viewportBottom,
+      tfcrealworld$savedScroll
+    );
+    tfcrealworld$savedScroll = tfcrealworld$optionsPanel.getScroll();
+
+    screenAccessor.tfcrealworld$invokeAddRenderableWidget(
+      tfcrealworld$optionsPanel
+    );
+    screenAccessor.tfcrealworld$invokeAddRenderableWidget(doneButton);
+    screenAccessor.tfcrealworld$invokeAddRenderableWidget(cancelButton);
   }
 
   @Inject(method = "init()V", at = @At("HEAD"))
