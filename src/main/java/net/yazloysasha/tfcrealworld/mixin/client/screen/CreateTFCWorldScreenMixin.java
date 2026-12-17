@@ -126,6 +126,9 @@ public class CreateTFCWorldScreenMixin {
   private boolean tfcrealworld$applyingSpawnCity;
 
   @Unique
+  private @Nullable Draft tfcrealworld$draft;
+
+  @Unique
   private ScrollableOptionsPanel tfcrealworld$optionsPanel;
 
   @Unique
@@ -163,6 +166,43 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private GridLayout.RowHelper tfcrealworld$rowHelper;
+
+  /**
+   * Option values captured before opening the (separate) city picker screen.
+   * Returning to the TFC screen re-runs its {@code init()}, which would
+   * otherwise reload every option from the global config and discard the
+   * player's pending edits.
+   */
+  private static final class Draft {
+
+    String mapProfile;
+    SpawnMode spawnMode;
+    double spawnCenterLongitude;
+    double spawnCenterLatitude;
+    int spawnCenterX;
+    int spawnCenterZ;
+    int spawnDistance;
+    boolean canyonsNotVolcanic;
+    boolean flatBedrock;
+    boolean finiteContinents;
+    double continentalness;
+    double grassDensity;
+    double temperatureConstant;
+    double rainfallConstant;
+    int temperatureScale;
+    int rainfallScale;
+    int horizontalScale;
+    int verticalScale;
+    boolean continentFromMap;
+    boolean lakesFromMap;
+    boolean tectonicsFromMap;
+    boolean volcanoesFromMap;
+    boolean riversFromMap;
+    boolean climateFromMap;
+    boolean forceCustomSpawnCity;
+    @Nullable
+    SpawnCity chosenSpawnCity;
+  }
 
   @Unique
   private static String getCaption(String suffix) {
@@ -362,6 +402,22 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private void tfcrealworld$detectSpawnCity() {
+    Draft draft = tfcrealworld$draft;
+    if (draft != null && draft.forceCustomSpawnCity) {
+      tfcrealworld$selectedSpawnCity = null;
+      tfcrealworld$updateSpawnCityButton();
+      return;
+    }
+    if (
+      draft != null &&
+      draft.chosenSpawnCity != null &&
+      spawnMode.get() == SpawnMode.GEOGRAPHIC
+    ) {
+      tfcrealworld$selectedSpawnCity = draft.chosenSpawnCity;
+      tfcrealworld$updateSpawnCityButton();
+      return;
+    }
+
     tfcrealworld$selectedSpawnCity = null;
     if (spawnMode.get() == SpawnMode.GEOGRAPHIC) {
       List<SpawnCity> cities = SpawnCityCatalog.forProfile(
@@ -402,62 +458,81 @@ public class CreateTFCWorldScreenMixin {
   }
 
   @Unique
+  private Draft tfcrealworld$captureDraft() {
+    Draft draft = new Draft();
+    draft.mapProfile = mapProfile.get();
+    draft.spawnMode = spawnMode.get();
+    draft.spawnCenterLongitude = spawnCenterLongitude.get();
+    draft.spawnCenterLatitude = spawnCenterLatitude.get();
+    draft.spawnCenterX = spawnCenterX.get();
+    draft.spawnCenterZ = spawnCenterZ.get();
+    draft.spawnDistance = spawnDistance.get();
+    draft.canyonsNotVolcanic = canyonsNotVolcanic.get();
+    draft.flatBedrock = flatBedrock.get();
+    draft.finiteContinents = finiteContinents.get();
+    draft.continentalness = continentalness.get();
+    draft.grassDensity = grassDensity.get();
+    draft.temperatureConstant = temperatureConstant.get();
+    draft.rainfallConstant = rainfallConstant.get();
+    draft.temperatureScale = temperatureScale.get();
+    draft.rainfallScale = rainfallScale.get();
+    draft.horizontalScale = horizontalScale.get();
+    draft.verticalScale = verticalScale.get();
+    draft.continentFromMap = continentFromMap.get();
+    draft.lakesFromMap = lakesFromMap.get();
+    draft.tectonicsFromMap = tectonicsFromMap.get();
+    draft.volcanoesFromMap = volcanoesFromMap.get();
+    draft.riversFromMap = riversFromMap.get();
+    draft.climateFromMap = climateFromMap.get();
+    draft.chosenSpawnCity = tfcrealworld$selectedSpawnCity;
+    draft.forceCustomSpawnCity = tfcrealworld$selectedSpawnCity == null;
+    return draft;
+  }
+
+  @Unique
   private void tfcrealworld$openSpawnCityScreen() {
+    tfcrealworld$draft = tfcrealworld$captureDraft();
     Minecraft minecraft = Minecraft.getInstance();
     minecraft.setScreen(
       new SpawnCityScreen(
         (CreateTFCWorldScreen) (Object) this,
         mapProfile.get(),
         tfcrealworld$selectedSpawnCity,
-        this::tfcrealworld$applySpawnCity,
-        this::tfcrealworld$applyCustomSpawn
+        this::tfcrealworld$chooseSpawnCity,
+        this::tfcrealworld$chooseCustomSpawn
       )
     );
   }
 
   @Unique
-  private void tfcrealworld$applySpawnCity(SpawnCity city) {
-    MapProfile profile = ProfileManager.getProfile(mapProfile.get());
-    double longitude = Math.max(
+  private void tfcrealworld$chooseSpawnCity(SpawnCity city) {
+    Draft draft = tfcrealworld$draft;
+    if (draft == null) {
+      return;
+    }
+    MapProfile profile = ProfileManager.getProfile(draft.mapProfile);
+    draft.spawnMode = SpawnMode.GEOGRAPHIC;
+    draft.spawnCenterLongitude = Math.max(
       profile.westEdgeLongitude(),
       Math.min(profile.eastEdgeLongitude(), city.longitude())
     );
-    double latitude = Math.max(
+    draft.spawnCenterLatitude = Math.max(
       profile.southEdgeLatitude(),
       Math.min(profile.northEdgeLatitude(), city.latitude())
     );
-
-    tfcrealworld$applyingSpawnCity = true;
-    try {
-      spawnMode.set(SpawnMode.GEOGRAPHIC);
-      spawnCenterLongitude.set(longitude);
-      spawnCenterLatitude.set(latitude);
-    } finally {
-      tfcrealworld$applyingSpawnCity = false;
-    }
-
-    tfcrealworld$selectedSpawnCity = city;
-    updateWidget(spawnModeWidget, spawnMode, widget ->
-      spawnModeWidget = widget
-    );
-    updateWidgets();
-    tfcrealworld$updateSpawnCityButton();
+    draft.chosenSpawnCity = city;
+    draft.forceCustomSpawnCity = false;
   }
 
   @Unique
-  private void tfcrealworld$applyCustomSpawn() {
-    tfcrealworld$applyingSpawnCity = true;
-    try {
-      spawnMode.set(SpawnMode.GEOGRAPHIC);
-    } finally {
-      tfcrealworld$applyingSpawnCity = false;
+  private void tfcrealworld$chooseCustomSpawn() {
+    Draft draft = tfcrealworld$draft;
+    if (draft == null) {
+      return;
     }
-
-    tfcrealworld$selectedSpawnCity = null;
-    updateWidget(spawnModeWidget, spawnMode, widget ->
-      spawnModeWidget = widget
-    );
-    tfcrealworld$updateSpawnCityButton();
+    draft.spawnMode = SpawnMode.GEOGRAPHIC;
+    draft.chosenSpawnCity = null;
+    draft.forceCustomSpawnCity = true;
   }
 
   @Unique
@@ -583,6 +658,7 @@ public class CreateTFCWorldScreenMixin {
 
   @Inject(method = "init()V", at = @At("TAIL"))
   private void tfcrealworld$wrapOptionsInScrollPanel(CallbackInfo ci) {
+    tfcrealworld$draft = null;
     if (tfcrealworld$optionsPanel != null) {
       tfcrealworld$savedScroll = tfcrealworld$optionsPanel.getScroll();
     }
@@ -657,11 +733,14 @@ public class CreateTFCWorldScreenMixin {
     tfcrealworld$kmOptionCount = 0;
     tfcrealworld$optionsCount = 0;
 
+    Draft draft = tfcrealworld$draft;
     List<String> availableProfiles = ProfileManager.discoverProfiles();
-    String defaultProfile = TFCRealWorldConfig.MAP_PROFILE.get();
+    String defaultProfile =
+      draft != null ? draft.mapProfile : TFCRealWorldConfig.MAP_PROFILE.get();
     if (!availableProfiles.contains(defaultProfile)) {
       defaultProfile = TFCRealWorldConfig.DEFAULT_MAP_PROFILE;
     }
+    MapProfile initialProfile = ProfileManager.getProfile(defaultProfile);
 
     mapProfile = stringOptionWithProfileCallback(
       getCaption("create_world.map_profile"),
@@ -671,31 +750,45 @@ public class CreateTFCWorldScreenMixin {
     spawnMode = enumOption(
       getCaption("create_world.spawn_mode"),
       SpawnMode.class,
-      TFCRealWorldConfig.SPAWN_MODE.get(),
+      draft != null
+        ? draft.spawnMode
+        : TFCRealWorldConfig.SPAWN_MODE.get(),
       this::tfcrealworld$onSpawnModeChanged
     );
     spawnCenterLongitude = doubleOption(
       getCaption("create_world.spawn_center_longitude"),
-      TFCRealWorldConfig.SPAWN_CENTER_LONGITUDE.get(),
-      TFCRealWorldConfig.getWestEdgeLongitude(),
-      TFCRealWorldConfig.getEastEdgeLongitude(),
+      draft != null
+        ? draft.spawnCenterLongitude
+        : TFCRealWorldConfig.SPAWN_CENTER_LONGITUDE.get(),
+      initialProfile.westEdgeLongitude(),
+      initialProfile.eastEdgeLongitude(),
       this::tfcrealworld$onCoordinateChanged
     );
     spawnCenterLatitude = doubleOption(
       getCaption("create_world.spawn_center_latitude"),
-      TFCRealWorldConfig.SPAWN_CENTER_LATITUDE.get(),
-      TFCRealWorldConfig.getSouthEdgeLatitude(),
-      TFCRealWorldConfig.getNorthEdgeLatitude(),
+      draft != null
+        ? draft.spawnCenterLatitude
+        : TFCRealWorldConfig.SPAWN_CENTER_LATITUDE.get(),
+      initialProfile.southEdgeLatitude(),
+      initialProfile.northEdgeLatitude(),
       this::tfcrealworld$onCoordinateChanged
     );
     canyonsNotVolcanic = OptionInstance.createBoolean(
       getCaption("create_world.canyons_not_volcanic"),
-      TFCRealWorldConfig.CANYONS_NOT_VOLCANIC.get(),
+      draft != null
+        ? draft.canyonsNotVolcanic
+        : TFCRealWorldConfig.CANYONS_NOT_VOLCANIC.get(),
       value -> {}
     );
 
-    int initialHorizontalScale = TFCRealWorldConfig.HORIZONTAL_SCALE.get();
-    int initialVerticalScale = TFCRealWorldConfig.VERTICAL_SCALE.get();
+    int initialHorizontalScale =
+      draft != null
+        ? draft.horizontalScale
+        : TFCRealWorldConfig.HORIZONTAL_SCALE.get();
+    int initialVerticalScale =
+      draft != null
+        ? draft.verticalScale
+        : TFCRealWorldConfig.VERTICAL_SCALE.get();
     scaleRatio = (double) initialHorizontalScale / initialVerticalScale;
 
     horizontalScale = kmOptionWithCallback(
@@ -714,32 +807,44 @@ public class CreateTFCWorldScreenMixin {
     );
     continentFromMap = booleanOption(
       getCaption("create_world.continent_from_map"),
-      TFCRealWorldConfig.CONTINENT_FROM_MAP.get(),
+      draft != null
+        ? draft.continentFromMap
+        : TFCRealWorldConfig.CONTINENT_FROM_MAP.get(),
       value -> {}
     );
     lakesFromMap = booleanOption(
       getCaption("create_world.lakes_from_map"),
-      TFCRealWorldConfig.LAKES_FROM_MAP.get(),
+      draft != null
+        ? draft.lakesFromMap
+        : TFCRealWorldConfig.LAKES_FROM_MAP.get(),
       value -> {}
     );
     tectonicsFromMap = booleanOption(
       getCaption("create_world.tectonics_from_map"),
-      TFCRealWorldConfig.TECTONICS_FROM_MAP.get(),
+      draft != null
+        ? draft.tectonicsFromMap
+        : TFCRealWorldConfig.TECTONICS_FROM_MAP.get(),
       value -> {}
     );
     volcanoesFromMap = booleanOption(
       getCaption("create_world.volcanoes_from_map"),
-      TFCRealWorldConfig.VOLCANOES_FROM_MAP.get(),
+      draft != null
+        ? draft.volcanoesFromMap
+        : TFCRealWorldConfig.VOLCANOES_FROM_MAP.get(),
       value -> {}
     );
     riversFromMap = booleanOption(
       getCaption("create_world.rivers_from_map"),
-      TFCRealWorldConfig.RIVERS_FROM_MAP.get(),
+      draft != null
+        ? draft.riversFromMap
+        : TFCRealWorldConfig.RIVERS_FROM_MAP.get(),
       value -> {}
     );
     climateFromMap = booleanOption(
       getCaption("create_world.climate_from_map"),
-      TFCRealWorldConfig.CLIMATE_FROM_MAP.get(),
+      draft != null
+        ? draft.climateFromMap
+        : TFCRealWorldConfig.CLIMATE_FROM_MAP.get(),
       value -> {}
     );
 
@@ -767,6 +872,21 @@ public class CreateTFCWorldScreenMixin {
       (CreateTFCWorldScreenAccessor) (Object) this;
 
     tfcrealworld$rowHelper = builder;
+
+    Draft draft = tfcrealworld$draft;
+    if (draft != null) {
+      spawnCenterX.set(draft.spawnCenterX);
+      spawnCenterZ.set(draft.spawnCenterZ);
+      spawnDistance.set(draft.spawnDistance);
+      flatBedrock.set(draft.flatBedrock);
+      finiteContinents.set(draft.finiteContinents);
+      continentalness.set(draft.continentalness);
+      grassDensity.set(draft.grassDensity);
+      temperatureConstant.set(draft.temperatureConstant);
+      rainfallConstant.set(draft.rainfallConstant);
+      temperatureScale.set(draft.temperatureScale);
+      rainfallScale.set(draft.rainfallScale);
+    }
 
     builder.addChild(accessor.tfcrealworld$invokeSmallButton(mapProfile));
     spawnModeWidget = accessor.tfcrealworld$invokeSmallButton(spawnMode);
