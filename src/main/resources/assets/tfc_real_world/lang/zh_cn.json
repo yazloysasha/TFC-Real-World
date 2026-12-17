@@ -14,6 +14,7 @@
   "tfc_real_world.create_world.lakes_from_map.tooltip": "按大陆地图生成真实湖泊，或程序化生成湖泊。",
   "tfc_real_world.create_world.map_profile": "地图配置文件",
   "tfc_real_world.create_world.map_profile.tooltip": "用于世界生成的地图配置文件。",
+  "tfc_real_world.create_world.options": "世界选项",
   "tfc_real_world.create_world.rivers_from_map": "从地图生成河流",
   "tfc_real_world.create_world.rivers_from_map.tooltip": "按配置的河流地图生成真实河流，或程序化生成。",
   "tfc_real_world.create_world.spawn_center_latitude": "Spawn纬度",

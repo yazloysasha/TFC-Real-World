@@ -115,16 +115,10 @@ public class CreateTFCWorldScreenMixin {
   private OptionInstance<Boolean> climateFromMap;
 
   @Unique
-  private AbstractWidget spawnModeWidget;
-
-  @Unique
   private Button tfcrealworld$spawnCityButton;
 
   @Unique
   private @Nullable SpawnCity tfcrealworld$selectedSpawnCity;
-
-  @Unique
-  private boolean tfcrealworld$applyingSpawnCity;
 
   @Unique
   private @Nullable WorldCreationDraft tfcrealworld$draft;
@@ -164,9 +158,6 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private int tfcrealworld$kmOptionCount;
-
-  @Unique
-  private GridLayout.RowHelper tfcrealworld$rowHelper;
 
   @Unique
   private static String getCaption(String suffix) {
@@ -337,9 +328,6 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private void tfcrealworld$onSpawnModeChanged(SpawnMode mode) {
-    if (tfcrealworld$applyingSpawnCity) {
-      return;
-    }
     if (mode == SpawnMode.GEOGRAPHIC) {
       tfcrealworld$detectSpawnCity();
     } else {
@@ -350,9 +338,6 @@ public class CreateTFCWorldScreenMixin {
 
   @Unique
   private void tfcrealworld$onCoordinateChanged(Double value) {
-    if (tfcrealworld$applyingSpawnCity) {
-      return;
-    }
     SpawnCity selected = tfcrealworld$selectedSpawnCity;
     if (
       selected != null &&
@@ -494,7 +479,6 @@ public class CreateTFCWorldScreenMixin {
     if (draft == null) {
       return;
     }
-    draft.spawnMode = SpawnMode.GEOGRAPHIC;
     draft.chosenSpawnCity = null;
     draft.forceCustomSpawnCity = true;
   }
@@ -835,8 +819,6 @@ public class CreateTFCWorldScreenMixin {
     final CreateTFCWorldScreenAccessor accessor =
       (CreateTFCWorldScreenAccessor) (Object) this;
 
-    tfcrealworld$rowHelper = builder;
-
     WorldCreationDraft draft = tfcrealworld$draft;
     if (draft != null) {
       spawnCenterX.set(draft.spawnCenterX);
@@ -853,8 +835,7 @@ public class CreateTFCWorldScreenMixin {
     }
 
     builder.addChild(accessor.tfcrealworld$invokeSmallButton(mapProfile));
-    spawnModeWidget = accessor.tfcrealworld$invokeSmallButton(spawnMode);
-    builder.addChild(spawnModeWidget);
+    builder.addChild(accessor.tfcrealworld$invokeSmallButton(spawnMode));
     tfcrealworld$spawnCityButton = Button.builder(
       tfcrealworld$spawnCityButtonMessage(),
       button -> tfcrealworld$openSpawnCityScreen()

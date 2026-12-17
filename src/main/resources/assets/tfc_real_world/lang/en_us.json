@@ -14,6 +14,7 @@
   "tfc_real_world.create_world.lakes_from_map.tooltip": "Real lakes from the continent map, or procedural lakes.",
   "tfc_real_world.create_world.map_profile": "Map Profile",
   "tfc_real_world.create_world.map_profile.tooltip": "Map profile used for world generation.",
+  "tfc_real_world.create_world.options": "World Options",
   "tfc_real_world.create_world.rivers_from_map": "Rivers From Map",
   "tfc_real_world.create_world.rivers_from_map.tooltip": "Real rivers from the profile's river map, or procedural rivers.",
   "tfc_real_world.create_world.spawn_center_latitude": "Spawn Latitude",

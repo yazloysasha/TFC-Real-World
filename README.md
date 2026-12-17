@@ -168,13 +168,13 @@ The in-game geography map (inventory globe tab) shows the waypoints listed in th
 
 Waypoints use `namespace:slug` IDs; continents, regions and subregions use `namespace:continent|region|subregion/slug`. External geography overrides JAR entries with the same ID. A waypoint appears on the map only if it is listed in the active profile and its JSON has `latitude` / `longitude`.
 
-Waypoints with coordinates inside the active profile's map bounds also appear in the **Spawn City** picker, even if they are not listed in the profile's `waypoints`. To add a custom city, drop a waypoint file into `config/tfc_real_world/geography/default/waypoints/`, for example `taiyuan.json`:
+Waypoints with coordinates inside the active profile's map bounds also appear in the **Spawn City** picker, even if they are not listed in the profile's `waypoints`. To add a custom city, drop a waypoint file into `config/tfc_real_world/geography/default/waypoints/`, for example `suzhou.json`:
 
 ```json
 {
-  "title_lang": { "en_us": "Taiyuan", "zh_cn": "太原" },
-  "longitude": 112.5489,
-  "latitude": 37.8706
+  "title_lang": { "en_us": "Suzhou", "zh_cn": "苏州" },
+  "longitude": 120.5853,
+  "latitude": 31.2989
 }
 ```
 

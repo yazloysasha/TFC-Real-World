@@ -27,13 +27,19 @@ public final class SpawnCityCatalog {
       if (node.longitude() == null || node.latitude() == null) {
         continue;
       }
+      double rawLongitude = node.longitude();
+      double latitude = node.latitude();
+      if (
+        !Double.isFinite(rawLongitude) || !Double.isFinite(latitude)
+      ) {
+        continue;
+      }
 
       Double longitude = fitLongitude(
-        node.longitude(),
+        rawLongitude,
         profile.westEdgeLongitude(),
         profile.eastEdgeLongitude()
       );
-      double latitude = node.latitude();
       if (
         longitude == null ||
         latitude < profile.southEdgeLatitude() ||

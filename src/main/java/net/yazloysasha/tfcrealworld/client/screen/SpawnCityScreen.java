@@ -60,7 +60,9 @@ public class SpawnCityScreen extends Screen {
 
   @Override
   protected void init() {
-    listLeft = Math.max(8, (width - LIST_WIDTH) / 2);
+    int contentWidth = Math.max(1, width - 16);
+    int listWidth = Math.min(LIST_WIDTH, contentWidth);
+    listLeft = (width - listWidth) / 2;
     int listTop = Math.min(LIST_TOP, Math.max(SEARCH_HEIGHT + 30, height - 100));
     int buttonsY = Math.max(listTop + 40, height - 32);
     int listHeight = Math.max(40, buttonsY - 10 - listTop);
@@ -69,7 +71,7 @@ public class SpawnCityScreen extends Screen {
       font,
       listLeft,
       listTop - SEARCH_HEIGHT - 6,
-      LIST_WIDTH,
+      listWidth,
       SEARCH_HEIGHT,
       Component.translatable(TFCRealWorld.MOD_ID + ".spawn_city.search")
     );
@@ -83,7 +85,7 @@ public class SpawnCityScreen extends Screen {
 
     cityList = new CityList(
       minecraft,
-      LIST_WIDTH,
+      listWidth,
       listHeight,
       listTop,
       CITY_ROW_HEIGHT
@@ -92,9 +94,12 @@ public class SpawnCityScreen extends Screen {
     cityList.replaceCities(filteredCities, currentCity);
     addRenderableWidget(cityList);
 
-    int gap = 8;
-    int buttonsWidth = BUTTON_WIDTH * 2 + gap;
-    int buttonsLeft = Math.max(8, (width - buttonsWidth) / 2);
+    int gap = contentWidth >= 40 ? 8 : 0;
+    int buttonWidth = Math.max(
+      1,
+      Math.min(BUTTON_WIDTH, (contentWidth - gap) / 2)
+    );
+    int buttonsLeft = (width - (buttonWidth * 2 + gap)) / 2;
     addRenderableWidget(
       Button.builder(
         Component.translatable(
@@ -105,12 +110,12 @@ public class SpawnCityScreen extends Screen {
           onClose();
         }
       )
-        .bounds(buttonsLeft, buttonsY, BUTTON_WIDTH, 20)
+        .bounds(buttonsLeft, buttonsY, buttonWidth, 20)
         .build()
     );
     addRenderableWidget(
       Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-        .bounds(buttonsLeft + BUTTON_WIDTH + gap, buttonsY, BUTTON_WIDTH, 20)
+        .bounds(buttonsLeft + buttonWidth + gap, buttonsY, buttonWidth, 20)
         .build()
     );
   }
@@ -200,7 +205,7 @@ public class SpawnCityScreen extends Screen {
 
     @Override
     public int getRowWidth() {
-      return width - 20;
+      return Math.max(1, width - 20);
     }
 
     class CityEntry extends ObjectSelectionList.Entry<CityEntry> {

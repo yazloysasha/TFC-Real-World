@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -21,6 +22,7 @@ public class ScrollableOptionsPanel extends AbstractContainerWidget {
 
   private static final int SCROLLBAR_WIDTH = 6;
   private static final int SCROLLBAR_HIT_WIDTH = 9;
+  private static final int SCROLLBAR_GUTTER = 10;
   private static final int SCROLL_STEP = 24;
   private static final int MIN_THUMB_HEIGHT = 16;
 
@@ -53,7 +55,13 @@ public class ScrollableOptionsPanel extends AbstractContainerWidget {
     int panelHeight,
     int initialScroll
   ) {
-    super(panelX, panelY, panelWidth, panelHeight, Component.empty());
+    super(
+      panelX,
+      panelY,
+      panelWidth,
+      panelHeight,
+      Component.translatable("tfc_real_world.create_world.options")
+    );
     int minX = Integer.MAX_VALUE;
     int minY = Integer.MAX_VALUE;
     int maxX = Integer.MIN_VALUE;
@@ -89,14 +97,15 @@ public class ScrollableOptionsPanel extends AbstractContainerWidget {
       maxX = Math.max(maxX, widget.getX() + widget.getWidth());
     }
     int contentWidth = Math.max(1, maxX - minX);
-    int panelX = Math.max(2, (screenWidth - contentWidth) / 2);
+    int panelWidth = contentWidth + SCROLLBAR_GUTTER;
+    int panelX = Math.max(2, (screenWidth - panelWidth) / 2);
     int panelY = viewportTop;
     int panelHeight = Math.max(24, viewportBottom - viewportTop);
     return new ScrollableOptionsPanel(
       widgets,
       panelX,
       panelY,
-      contentWidth,
+      panelWidth,
       panelHeight,
       initialScroll
     );
@@ -238,7 +247,7 @@ public class ScrollableOptionsPanel extends AbstractContainerWidget {
     graphics.disableScissor();
 
     if (maxScroll > 0) {
-      int trackX = getX() + width - SCROLLBAR_WIDTH - 1;
+      int trackX = getX() + width - SCROLLBAR_WIDTH - 2;
       int trackTop = getY() + 2;
       int trackHeight = Math.max(1, height - 4);
       int thumbHeight = thumbHeight(trackHeight);
@@ -354,6 +363,11 @@ public class ScrollableOptionsPanel extends AbstractContainerWidget {
 
   @Override
   protected void updateWidgetNarration(NarrationElementOutput output) {
-    defaultButtonNarrationText(output);
+    GuiEventListener focused = getFocused();
+    if (focused instanceof NarratableEntry narratable) {
+      narratable.updateNarration(output.nest());
+    } else {
+      defaultButtonNarrationText(output);
+    }
   }
 }
