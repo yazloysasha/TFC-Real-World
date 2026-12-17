@@ -1,0 +1,35 @@
+{
+  "parent": "default:subregion/china_southeast",
+  "title_lang": {
+    "de_de": "Ningbo",
+    "en_us": "Ningbo",
+    "es_es": "Ningbo",
+    "ja_jp": "寧波",
+    "ko_kr": "닝보",
+    "pl_pl": "Ningbo",
+    "pt_br": "Ningbo",
+    "ru_ru": "Нинбо",
+    "tr_tr": "Ningbo",
+    "uk_ua": "Нінбо",
+    "zh_cn": "宁波",
+    "zh_hk": "寧波",
+    "zh_tw": "寧波"
+  },
+  "description_lang": {
+    "de_de": "Besuchen Sie Ningbo",
+    "en_us": "Visit Ningbo",
+    "es_es": "Visita Ningbo",
+    "ja_jp": "寧波を訪れよう",
+    "ko_kr": "닝보 방문하기",
+    "pl_pl": "Odwiedź Ningbo",
+    "pt_br": "Visite Ningbo",
+    "ru_ru": "Посетите Нинбо",
+    "tr_tr": "Ningbo şehrini ziyaret edin",
+    "uk_ua": "Відвідайте Нінбо",
+    "zh_cn": "访问宁波",
+    "zh_hk": "遊覽寧波",
+    "zh_tw": "造訪寧波"
+  },
+  "longitude": 121.55027,
+  "latitude": 29.87456
+}

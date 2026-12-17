@@ -65,6 +65,7 @@ Choose where you start your adventure:
   - `RANDOM`: A random location determined by the world seed.
   - `CLASSIC`: Use TFC's original coordinate-based spawning system.
 - **Geographic Spawn Center (Longitude/Latitude)**: When using `GEOGRAPHIC` mode, set the exact center of the area where you can spawn. The game will pick a suitable nearby location.
+- **Spawn City**: Opens a searchable list of the named waypoints in the selected map profile. Picking a city switches the mode to `GEOGRAPHIC` and sets the spawn longitude and latitude to that city; picking **Custom** keeps the sliders for manual coordinates. The choice is applied when the world is created and stored in that world's `serverconfig/tfc_real_world/server.toml`, so different worlds can start in different cities, and the world's spawn and respawn point stays at the chosen city.
 
 #### 🎯 TFC Spawn Settings
 
@@ -166,6 +167,16 @@ The in-game geography map (inventory globe tab) shows the waypoints listed in th
 - **External (folders or ZIP):** `config/tfc_real_world/geography/` — either `{namespace}/waypoints/my_place.json` or a `.zip` whose root contains the same `{namespace}/...` tree
 
 Waypoints use `namespace:slug` IDs; continents, regions and subregions use `namespace:continent|region|subregion/slug`. External geography overrides JAR entries with the same ID. A waypoint appears on the map only if it is listed in the active profile and its JSON has `latitude` / `longitude`.
+
+Waypoints with coordinates inside the active profile's map bounds also appear in the **Spawn City** picker, even if they are not listed in the profile's `waypoints`. To add a custom city, drop a waypoint file into `config/tfc_real_world/geography/default/waypoints/`, for example `suzhou.json`:
+
+```json
+{
+  "title_lang": { "en_us": "Suzhou", "zh_cn": "苏州" },
+  "longitude": 120.5853,
+  "latitude": 31.2989
+}
+```
 
 #### 🖼️ Map Images
 

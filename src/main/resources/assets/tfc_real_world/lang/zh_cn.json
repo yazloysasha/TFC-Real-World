@@ -1,4 +1,5 @@
 {
+  "item.tfc_real_world.globe": "地球仪",
   "tfc_real_world.advancements.geography.root.description": "拜访所有路径点",
   "tfc_real_world.advancements.geography.root.title": "TFC: Real World",
   "tfc_real_world.advancements.world.globe_trotter.description": "抵达南极与北极（z=%s 与 z=-%s）",
@@ -13,12 +14,16 @@
   "tfc_real_world.create_world.lakes_from_map.tooltip": "按大陆地图生成真实湖泊，或程序化生成湖泊。",
   "tfc_real_world.create_world.map_profile": "地图配置文件",
   "tfc_real_world.create_world.map_profile.tooltip": "用于世界生成的地图配置文件。",
+  "tfc_real_world.create_world.options": "世界选项",
   "tfc_real_world.create_world.rivers_from_map": "从地图生成河流",
   "tfc_real_world.create_world.rivers_from_map.tooltip": "按配置的河流地图生成真实河流，或程序化生成。",
   "tfc_real_world.create_world.spawn_center_latitude": "Spawn纬度",
   "tfc_real_world.create_world.spawn_center_latitude.tooltip": "Spawn位置的地理纬度（在地理模式中使用）。",
   "tfc_real_world.create_world.spawn_center_longitude": "Spawn经度",
   "tfc_real_world.create_world.spawn_center_longitude.tooltip": "Spawn位置的地理经度（在地理模式中使用）。",
+  "tfc_real_world.create_world.spawn_city": "出生城市：%s",
+  "tfc_real_world.create_world.spawn_city.custom": "自定义",
+  "tfc_real_world.create_world.spawn_city.tooltip": "从当前地图的城市列表中选择出生区域。选中城市后会自动切换到地理模式，并更新出生经度和纬度。",
   "tfc_real_world.create_world.spawn_mode": "Spawn模式",
   "tfc_real_world.create_world.spawn_mode.classic": "经典",
   "tfc_real_world.create_world.spawn_mode.geographic": "地理",
@@ -40,5 +45,8 @@
   "tfc_real_world.geography.tooltip.undiscovered": "尚未发现",
   "tfc_real_world.geography.tooltip.xz": "X %s, Z %s",
   "tfc_real_world.screen.geography": "世界地图",
-  "item.tfc_real_world.globe": "地球仪"
+  "tfc_real_world.spawn_city.custom": "自定义坐标（使用滑块）",
+  "tfc_real_world.spawn_city.no_results": "没有匹配的城市",
+  "tfc_real_world.spawn_city.search": "搜索城市",
+  "tfc_real_world.spawn_city.title": "选择出生城市"
 }
